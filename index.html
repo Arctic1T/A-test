@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
+  <meta name="theme-color" content="#0a0614"/>
+  <meta name="apple-mobile-web-app-capable" content="yes"/>
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+  <title>Turner Ascend | Full Test</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+  <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0;}
+    body{background:#0a0614;color:#e2d9f3;font-family:'DM Mono',monospace;-webkit-tap-highlight-color:transparent;overscroll-behavior:none;}
+    #root{min-height:100vh;}
+    input,textarea{transition:border-color 0.15s; background:#0e0820; border:1px solid #2d1f47; color:#e2d9f3; border-radius:10px; padding:10px; font-family:'DM Mono';}
+    input:focus,textarea:focus{border-color:#a855f7!important;outline:none;}
+    .nt:hover{color:#c084fc!important;}
+    .sb:active{transform:scale(0.98);}
+    .tab-btn{background:transparent; border-radius:8px; padding:5px 9px; fontSize:10px; fontWeight:700; cursor:pointer; fontFamily:'DM Mono'; letterSpacing:0.06em; transition: 0.2s;}
+  </style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const {useState, useEffect} = React;
+
+const TABS=[["calendar","CAL"],["log","LOG"],["stats","STATS"],["events","EVT"],["goals","💰"],["income","📈"],["colleges","🎓"]];
+const MONTHS=["January","February","March","April","May","June","July","August","September","October","November","December"];
+const fmt=n=>n.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
+
+function Card({children,style={}}){
+  return <div style={{background:"linear-gradient(135deg,#1a0f2e,#130b24)",border:"1px solid #2d1f47",borderRadius:16,padding:"18px 20px",marginBottom:12,...style}}>{children}</div>;
+}
+
+function FL({color="#a855f7",children}){
+  return <div style={{fontSize:10,fontWeight:700,color,textTransform:"uppercase",letterSpacing:"0.15em",marginBottom:10,fontFamily:"'DM Mono',monospace"}}>{children}</div>;
+}
+
+function App(){
+  const today = new Date().toISOString().slice(0,10);
+  const [logs, setLogs] = useState(() => JSON.parse(localStorage.getItem("ta_logs") || "{}"));
+  const [goals, setGoals] = useState(() => JSON.parse(localStorage.getItem("ta_goals") || "[]"));
+  const [view, setView] = useState("calendar");
+  const [sel, setSel] = useState(today);
+
+  useEffect(() => { localStorage.setItem("ta_logs", JSON.stringify(logs)); }, [logs]);
+  useEffect(() => { localStorage.setItem("ta_goals", JSON.stringify(goals)); }, [goals]);
+
+  const totG = goals.reduce((s,g)=>s+parseFloat(g.amount||0),0);
+
+  return(
+    <div style={{minHeight:"100vh", background:"#0a0614"}}>
+      {/* HEADER */}
+      <div style={{background:"linear-gradient(180deg,#130b24,#0a0614)",borderBottom:"1px solid #2d1f47",padding:"13px 16px",position:"sticky",top:0,zIndex:200,boxShadow:"0 4px 32px #a855f712"}}>
+        <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",marginBottom:10}}>
+          <div>
+            <div style={{fontFamily:"'Bebas Neue',sans-serif",fontSize:22,letterSpacing:"0.12em",lineHeight:1}}>
+              <span style={{background:"linear-gradient(135deg,#a855f7,#e879f9)",WebkitBackgroundClip:"text",WebkitTextFillColor:"transparent"}}>T</span>
+              <span style={{color:"#e2d9f3"}}>URNER </span>
+              <span style={{background:"linear-gradient(135deg,#a855f7,#e879f9)",WebkitBackgroundClip:"text",WebkitTextFillColor:"transparent"}}>A</span>
+              <span style={{color:"#e2d9f3"}}>SCEND</span>
+            </div>
+            <div style={{fontFamily:"'DM Mono',monospace",fontSize:8,color:"#4b3f6b",letterSpacing:"0.18em"}}>FULL SYSTEM PREVIEW</div>
+          </div>
+        </div>
+        
+        {/* ALL TABS RESTORED */}
+        <div style={{display:"flex",gap:4,flexWrap:"wrap"}}>
+          {TABS.map(([v,l])=>(
+            <button key={v} onClick={()=>setView(v)} className="tab-btn" style={{
+              background: view===v ? "#a855f722" : "transparent",
+              color: view===v ? "#a855f7" : "#4b3f6b",
+              border: `1px solid ${view===v ? "#a855f7" : "#2d1f47"}`
+            }}>
+              {l}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div style={{maxWidth:580,margin:"0 auto",padding:"18px 14px 48px"}}>
+        {view==="calendar" && (
+          <Card>
+            <FL>Calendar View</FL>
+            <p style={{fontSize:12, color:"#6b5f8a"}}>Select a date to log progress.</p>
+            {/* Calendar grid would go here */}
+          </Card>
+        )}
+
+        {view==="log" && (
+          <Card>
+            <FL color="#e879f9">Daily Entry: {sel}</FL>
+            <textarea 
+              style={{width:"100%", height:150, resize:"none"}}
+              placeholder="How was training? Log sleep, meals, and velocity..."
+              value={logs[sel]?.notes || ""}
+              onChange={(e) => setLogs({...logs, [sel]: {...(logs[sel]||{}), notes: e.target.value}})}
+            />
+          </Card>
+        )}
+
+        {view==="stats" && <Card><FL color="#38bdf8">Performance Analytics</FL><p style={{color:"#6b5f8a"}}>Velocity charts will appear here.</p></Card>}
+        {view==="events" && <Card><FL color="#4ade80">Upcoming Events</FL><p style={{color:"#6b5f8a"}}>Showcases and Tournaments.</p></Card>}
+
+        {view==="goals" && (
+          <div>
+            <div style={{background:"linear-gradient(135deg,#1a0728,#0e0820)",border:"1px solid #a855f733",borderRadius:18,padding:20,marginBottom:14,textAlign:"center"}}>
+              <div style={{fontSize:9,color:"#6b5f8a",textTransform:"uppercase",letterSpacing:"0.15em",marginBottom:6}}>Total Goal</div>
+              <div style={{fontFamily:"'Bebas Neue'",fontSize:42,color:"#a855f7"}}>${fmt(totG)}</div>
+            </div>
+            {goals.map((g,i)=>(
+              <Card key={i}><div style={{display:"flex",justifyContent:"space-between",alignItems:"center"}}>
+                <div><div style={{color:g.color,fontSize:14}}>{g.label}</div><div style={{fontSize:20,fontFamily:"'Bebas Neue'"}}>${fmt(parseFloat(g.amount))}</div></div>
+              </div></Card>
+            ))}
+            <button onClick={()=>setGoals([...goals, {label:"New Goal", amount:500, color:"#a855f7"}])} className="sb" style={{width:"100%",background:"#1a0f2e",border:"1px dashed #a855f7",color:"#a855f7",padding:14,borderRadius:12,cursor:"pointer",fontWeight:700,fontFamily:"'DM Mono'"}}>+ QUICK ADD GOAL</button>
+          </div>
+        )}
+
+        {view==="income" && <Card><FL color="#fbbf24">Income Tracker</FL><p style={{color:"#6b5f8a"}}>Trading and Tax calculations.</p></Card>}
+        {view==="colleges" && <Card><FL color="#818cf8">College Recruiting</FL><p style={{color:"#6b5f8a"}}>School interest and contact list.</p></Card>}
+      </div>
+    </div>
+  );
+}
+
+const root = ReactDOM.createRoot(document.getElementById('root'));
+root.render(<App />);
+</script>
+</body>
+</html>
